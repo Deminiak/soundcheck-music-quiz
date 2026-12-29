@@ -1,0 +1,13 @@
+import { parentPort,workerData } from 'node:worker_threads';
+import { synthesize } from './synthesis.js';
+import { Mp3Encoder } from '@breezystack/lamejs';
+import type { Theme } from '../../../shared/game.js';
+const {theme,index}=workerData as {theme:Theme;index:number};
+const wav=synthesize(theme,index);
+const samples=new Int16Array((wav.length-44)/2);
+for(let i=0;i<samples.length;i++) samples[i]=wav.readInt16LE(44+i*2);
+const encoder=new Mp3Encoder(1,22050,96);
+const chunks:Buffer[]=[];
+for(let i=0;i<samples.length;i+=1152) chunks.push(Buffer.from(encoder.encodeBuffer(samples.subarray(i,i+1152))));
+chunks.push(Buffer.from(encoder.flush()));
+parentPort!.postMessage(Buffer.concat(chunks));

@@ -1,0 +1,42 @@
+# Файлы проекта
+
+Все перечисленные файлы созданы для проекта. Каталоги сборки и node_modules генерируются командами npm.
+
+- .env.example
+- .gitignore
+- client/index.html
+- client/public/silence.wav
+- client/src/components.tsx
+- client/src/main.tsx
+- client/src/socket.ts
+- client/src/style.css
+- client/src/useRoom.ts
+- client/src/views/HostView.tsx
+- client/src/views/PlayerView.tsx
+- client/tsconfig.json
+- client/vite.config.ts
+- package-lock.json
+- package.json
+- README.md
+- server/src/index.ts
+- server/src/music/catalog.ts
+- server/src/music/localLibrary.ts
+- server/src/music/MusicService.ts
+- server/src/music/normalizer.ts
+- server/src/music/providers/cli.ts
+- server/src/music/providers/metadata.ts
+- server/src/music/questionBuilder.ts
+- server/src/music/synthesis.ts
+- server/src/music/synthesisTask.ts
+- server/src/music/synthesisWorker.ts
+- server/src/room/RoomManager.ts
+- server/src/room/scoring.ts
+- server/src/room/stateMachine.ts
+- server/src/ws/socketHandler.ts
+- server/test/e2e.ts
+- server/test/music.test.ts
+- server/test/room.test.ts
+- server/tsconfig.json
+- server/tsconfig.test.json
+- shared/game.ts
+- tsconfig.base.json
