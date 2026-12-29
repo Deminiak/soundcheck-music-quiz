@@ -54,9 +54,8 @@ npm run music:deezer -- russian_rock
 ## Заготовка интерфейса плеера
 
 client/src/PlaybackIntegration.tsx — пустой файл для будущей реализации.
-client/src/playback.types.ts — общий контракт управления плеером.
-Файлы пока не подключены к приложению. Текущее локальное воспроизведение
-в HostView.tsx продолжает работать.
+client/src/playback.types.ts — общий контракт управления плеером, подключённый к HostView.tsx.
+
 
 При подключении реализации нужно сохранить обработку разрешения звука,
 остановку при выходе из ROUND_ACTIVE, очистку ресурсов при размонтировании
@@ -74,3 +73,4 @@ HostView.tsx использует PlaybackController из client/src/playback.ty
 
 PlaybackIntegration.tsx остаётся пустым и не используется. Внешнее
 воспроизведение и авторизация отсутствуют. Сборка npm run build прошла.
+
