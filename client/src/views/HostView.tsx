@@ -2,44 +2,48 @@ import { useEffect,useRef,useState } from 'react';
 import { Shell,JoinCard,Leaderboard,Timer } from '../components.js';
 import { useRoom,useRemaining } from '../useRoom.js';
 import { themeLabels } from '../../../shared/game.js';
+import { createLocalPlayback } from '../localPlayback.js';
+import type { PlaybackController } from '../playback.types.js';
 export function HostView(){
  const {state,connected,error}=useRoom(true);
  const ms=useRemaining(state);
- const audio=useRef<HTMLAudioElement>(null);
- const retries=useRef(0);
+ const playback=useRef<PlaybackController|null>(null);
  const [unlocked,setUnlocked]=useState(false);
  const [audioError,setAudioError]=useState(false);
  const [playing,setPlaying]=useState(false);
  const phase=state?.phase, url=state?.round?.audioUrl;
+ useEffect(()=>{
+  const controller=createLocalPlayback(status=>{
+   setPlaying(status==='playing');
+   setAudioError(status==='error');
+  });
+  playback.current=controller;
+  return ()=>{controller.dispose();playback.current=null;};
+ },[]);
  function play(){
-  const el=audio.current;if(!el||!url) return;
-  setAudioError(false);el.src=url;el.play().catch(()=>{setPlaying(false);setAudioError(true);});
+  const controller=playback.current;if(!controller||!url) return;
+  setAudioError(false);
+  controller.play({trackId:url.split('/').pop()!,roundIndex:state?.round?.index??0})
+   .catch(()=>{setPlaying(false);setAudioError(true);});
  }
  async function unlock(){
-  const el=audio.current;if(!el) return;
+  const controller=playback.current;if(!controller) return;
   try {
-   if(phase==='ROUND_ACTIVE'&&url){el.src=url;await el.play();}
-   else {el.src='/silence.wav';await el.play();el.pause();}
+   await controller.unlock();
    setUnlocked(true);setAudioError(false);
+   if(phase==='ROUND_ACTIVE') play();
   } catch {setAudioError(true);}
  }
  useEffect(()=>{
-  if(!audio.current) return;
+  const controller=playback.current;if(!controller) return;
   if(phase==='ROUND_ACTIVE'&&unlocked&&url){
-   retries.current=0;
-   const el=audio.current;setAudioError(false);el.src=url;
-   el.play().catch(()=>{setPlaying(false);setAudioError(true);});
-  } else {audio.current.pause();setPlaying(false);}
+   setAudioError(false);
+   controller.play({trackId:url.split('/').pop()!,roundIndex:state?.round?.index??0})
+    .catch(()=>{setPlaying(false);setAudioError(true);});
+  } else {controller.pause();setPlaying(false);}
  },[phase,url,unlocked,state?.round?.index]);
  const connectedPlayers=state?.players.filter(p=>p.connected)??[];
  return <Shell>
-  <audio ref={audio} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>{
-   if(phase!=='ROUND_ACTIVE'||!url) return;
-   if(retries.current++===0&&audio.current){
-    audio.current.src=url+'?retry=1';
-    audio.current.play().catch(()=>setAudioError(true));
-   } else setAudioError(true);
-  }}/>
   <main className="board">
    <div className="board-top"><span className="eyebrow"><span className="tiny-line"/> Экран ведущего</span><span className="connection"><i className={connected?'online':'offline'}/>{connected?'На связи':'Подключение'}</span></div>
    {!state?<div className="panel"><h2>Подключаем комнату</h2><p>{error||'Подождите немного…'}</p></div>:<>
